@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SARVATHA - One Tap, Infinite Celebrations
+
+The premium end-to-end platform for planning Indian functions. From finding the perfect venue to booking top-tier vendors, we make it seamless.
+
+## Features
+
+- **Tri-Portal System**: Strict Role-Based Access Control for Customers, Vendors, and Admins.
+- **Smart Planning**: Create events, manage budgets, track RSVPs.
+- **Vendor Marketplace**: Discover verified vendors, read reviews, compare prices.
+- **Seamless Bookings**: Secure advance payments via Razorpay (Mock interface configured).
+- **Responsive UI**: Built with Next.js 14 App Router, TailwindCSS, Shadcn UI, and Framer Motion.
 
 ## Getting Started
 
-First, run the development server:
+Follow these instructions to run the application locally.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### Prerequisites
+- Node.js 18+
+- npm, yarn, or pnpm
+- A local or remote PostgreSQL database.
+
+### 1. Configure the Environment
+Create a `.env` file in the root directory and add the following context:
+
+```env
+# Database configuration for Prisma
+DATABASE_URL="postgresql://user:password@localhost:5432/sarvatha?schema=public"
+
+# NextAuth configuration
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="your_super_secret_string" # Replace with a secure secret (e.g. run `openssl rand -base64 32`)
+
+# Razorpay Configuration (Used for Checkout)
+RAZORPAY_KEY_ID="rzp_test_mock"
+RAZORPAY_KEY_SECRET="mock_secret"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Push Database Schema
+Ensure your `DATABASE_URL` is correct before running the DB push. This command creates the necessary tables in your SQL database based on `prisma/schema.prisma`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx prisma db push
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+If you prefer migrations:
+```bash
+npx prisma migrate dev --name init
+```
 
-## Learn More
+### 3. Generate Prisma Client
+```bash
+npx prisma generate
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 4. Run the Development Server
+Install dependencies and run the server:
+```bash
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Visit [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Walkthrough
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Register**: Navigate to Home -> Start Planning. You can select either Customer or Vendor registration.
+- **Customer Flow**: After registering as a CUSTOMER, create an event, manage guest RSVPs, and explore the Vendor Marketplace to secure bookings.
+- **Vendor Flow**: Register as a VENDOR to add your services packages and tracking bookings from the dashboard.
+- **Admin Flow**: A user registered directly in the DB with the `ADMIN` role can access `/admin` to verify vendors and track platform health.

@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  passwordHash  String?
+  role          String    @default("CUSTOMER")
+  city          String?
+  phone         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  vendorProfile VendorProfile?
+  events        Event[]
+  reviews       Review[]  @relation("CustomerReviews")
+}
+
+model VendorProfile {
+  id            String    @id @default(cuid())
+  businessName  String
+  category      String
+  priceRange    String
+  portfolioUrls String?
+  isVerified    Boolean   @default(false)
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  services      Service[]
+  bookings      Booking[]
+  reviews       Review[]  @relation("VendorReviews")
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  type        String
+  date        DateTime
+  location    String
+  guestCount  Int
+  budget      Float?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  bookings    Booking[]
+  guestList   GuestList[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  price       Float
+  vendorId    String
+  vendor      VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+}
+
+model Booking {
+  id          String   @id @default(cuid())
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  vendorId    String
+  vendor      VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  status      String   @default("PENDING") // PENDING, CONFIRMED, COMPLETED, CANCELLED
+  advancePaid Float    @default(0)
+  totalAmount Float
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GuestList {
+  id          String   @id @default(cuid())
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guestName   String
+  rsvpStatus  String   @default("PENDING") // PENDING, ATTENDING, DECLINED
+  contact     String?
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  rating      Int
+  comment     String?
+  vendorId    String
+  vendor      VendorProfile @relation("VendorReviews", fields: [vendorId], references: [id], onDelete: Cascade)
+  customerId  String
+  customer    User     @relation("CustomerReviews", fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
