@@ -6,11 +6,17 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { getErrorMessage } from "@/lib/utils";
+
+interface EventOption {
+  id: string;
+  title: string;
+}
 
 export function BookingForm({ vendorId, vendorName, bookingAmount }: { vendorId: string, vendorName: string, bookingAmount: number }) {
   const { data: session } = useSession();
   const router = useRouter();
-  const [events, setEvents] = useState<any[]>([]);
+  const [events, setEvents] = useState<EventOption[]>([]);
   const [selectedEventId, setSelectedEventId] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -50,7 +56,7 @@ export function BookingForm({ vendorId, vendorName, bookingAmount }: { vendorId:
         throw new Error("Failed to create booking");
       }
 
-      const { order, bookingId } = await res.json();
+      const { bookingId } = await res.json();
       
       // Load Razorpay Script (mocked checkout flow)
       // Since this is a mock per the prompt: "Pay ₹1000 Advance Razorpay mock button"
@@ -76,8 +82,8 @@ export function BookingForm({ vendorId, vendorName, bookingAmount }: { vendorId:
         }
       );
 
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
       setLoading(false);
     }
   };

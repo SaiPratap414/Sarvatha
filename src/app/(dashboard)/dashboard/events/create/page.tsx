@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function CreateEventPage() {
   const router = useRouter();
@@ -35,8 +36,8 @@ export default function CreateEventPage() {
       toast.success("Event created successfully!");
       router.push("/dashboard");
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to create event");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to create event"));
     } finally {
       setLoading(false);
     }

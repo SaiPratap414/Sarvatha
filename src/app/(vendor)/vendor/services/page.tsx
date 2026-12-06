@@ -7,9 +7,17 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { PlusCircle, Trash2 } from "lucide-react";
+import { getErrorMessage } from "@/lib/utils";
+
+interface ServicePackage {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+}
 
 export default function VendorServicesPage() {
-  const [services, setServices] = useState<any[]>([]);
+  const [services, setServices] = useState<ServicePackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
 
@@ -43,8 +51,8 @@ export default function VendorServicesPage() {
       toast.success("Service added successfully");
       setIsAdding(false);
       fetchServices();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
     }
   };
 
@@ -64,7 +72,7 @@ export default function VendorServicesPage() {
         <Card className="border-primary/50 shadow-md">
           <CardHeader>
             <CardTitle>New Service Package</CardTitle>
-            <CardDescription>Detail exactly what's included in this offering.</CardDescription>
+            <CardDescription>Detail exactly what&apos;s included in this offering.</CardDescription>
           </CardHeader>
           <form onSubmit={handleAddService}>
             <CardContent className="space-y-4">
@@ -77,7 +85,7 @@ export default function VendorServicesPage() {
                 <Input id="price" name="price" type="number" min="0" placeholder="50000" required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="description">Description (What's included?)</Label>
+                <Label htmlFor="description">Description (What&apos;s included?)</Label>
                 <textarea 
                   id="description" 
                   name="description" 

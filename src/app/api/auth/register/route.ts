@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { getErrorMessage } from "@/lib/utils";
 
 export async function POST(req: Request) {
   try {
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ user: { id: user.id, email: user.email, role: user.role } }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: getErrorMessage(error, "Internal Server Error") }, { status: 500 });
   }
 }

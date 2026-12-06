@@ -7,9 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, Users, IndianRupee, Plus, AlertCircle, RefreshCw } from "lucide-react";
 
+interface DashboardEvent {
+  id: string;
+  title: string;
+  date: string;
+  guestCount: number;
+  budget: number | null;
+  bookings?: unknown[];
+}
+
 export default function DashboardPage() {
   const { data: session } = useSession();
-  const [events, setEvents] = useState<any[]>([]);
+  const [events, setEvents] = useState<DashboardEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -40,7 +49,7 @@ export default function DashboardPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Hullo, {session?.user?.name || "Customer"} 👋</h1>
-        <p className="text-muted-foreground mt-2">Here's your master celebration timeline and budget.</p>
+        <p className="text-muted-foreground mt-2">Here&apos;s your master celebration timeline and budget.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">

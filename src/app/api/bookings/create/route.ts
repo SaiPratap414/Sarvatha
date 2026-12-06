@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Razorpay from "razorpay";
+import { getErrorMessage } from "@/lib/utils";
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID || "rzp_test_mock",
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
         // Mock order for dev environment
         order = { id: `mock_order_${new Date().getTime()}`, amount: options.amount };
       }
-    } catch (err: any) {
+    } catch (err) {
       console.log("Razorpay error, falling back to mock", err);
       // Fallback for tests
       order = { id: `mock_order_${new Date().getTime()}`, amount: options.amount };
@@ -55,15 +56,15 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ order, bookingId: booking.id });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
 // Note: A real app would have a separate endpoint to VERIFY the signature after client checkout
 export async function PUT(req: Request) {
   try {
-    const { bookingId, paymentId, advancePaid } = await req.json();
+    const { bookingId, advancePaid } = await req.json();
     
     // In production, verify Razorpay signature here
 
@@ -76,7 +77,7 @@ export async function PUT(req: Request) {
     });
 
     return NextResponse.json({ success: true, booking });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: getErrorMessage(error) }, { status: 500 });
   }
 }

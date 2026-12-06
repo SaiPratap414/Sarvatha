@@ -64,7 +64,7 @@ export default function LoginPage() {
               {loading ? "Logging in..." : "Log in"}
             </Button>
             <div className="text-sm text-center text-muted-foreground">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <Link href="/auth/register" className="text-primary hover:underline">
                 Sign up
               </Link>

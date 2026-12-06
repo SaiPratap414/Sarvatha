@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -9,10 +9,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { MapPin, Search, Star } from "lucide-react";
 
-export default function VendorsMarketplacePage() {
+interface MarketplaceVendor {
+  id: string;
+  businessName: string;
+  category: string;
+  priceRange: string;
+  isVerified: boolean;
+  user?: { name: string | null; city: string | null } | null;
+  reviews: { rating: number }[];
+}
+
+function VendorsMarketplace() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [vendors, setVendors] = useState<any[]>([]);
+  const [vendors, setVendors] = useState<MarketplaceVendor[]>([]);
   const [loading, setLoading] = useState(true);
   
   const currentCategory = searchParams.get("category") || "all";
@@ -109,7 +119,7 @@ export default function VendorsMarketplacePage() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {vendors.map((vendor) => {
             const avgRating = vendor.reviews.length > 0 
-              ? vendor.reviews.reduce((acc: any, curr: any) => acc + curr.rating, 0) / vendor.reviews.length 
+              ? vendor.reviews.reduce((acc, curr) => acc + curr.rating, 0) / vendor.reviews.length 
               : 0;
 
             return (
@@ -157,5 +167,13 @@ export default function VendorsMarketplacePage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function VendorsMarketplacePage() {
+  return (
+    <Suspense fallback={null}>
+      <VendorsMarketplace />
+    </Suspense>
   );
 }

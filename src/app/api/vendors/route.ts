@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getErrorMessage } from "@/lib/utils";
 
 export async function GET(req: Request) {
   try {
@@ -7,7 +9,7 @@ export async function GET(req: Request) {
     const category = searchParams.get("category");
     const city = searchParams.get("city");
 
-    const where: any = {
+    const where: Prisma.VendorProfileWhereInput = {
       isVerified: true, // Only show verified vendors in marketplace generally, but let's show all for demo
     };
 
@@ -34,7 +36,7 @@ export async function GET(req: Request) {
     });
 
     return NextResponse.json({ vendors });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: getErrorMessage(error) }, { status: 500 });
   }
 }

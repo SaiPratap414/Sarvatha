@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Calendar, Users, Briefcase, LayoutDashboard, Settings } from "lucide-react";
+import { Calendar, Users, Briefcase, LayoutDashboard } from "lucide-react";
 import { useSession } from "next-auth/react";
 
 export function Sidebar() {
